@@ -2,763 +2,1809 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Slady Template Maker</title>
+
 <style>
-  :root{
-    --bg:#0b0c10;
-    --panel:#15171c;
-    --panel2:#1c1f26;
-    --accent:#3b9eff;
-    --text:#f5f6f7;
-    --muted:#9aa0a8;
-    --line:#2a2d34;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-    background:var(--bg);
-    color:var(--text);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    padding:24px 14px 60px;
-  }
-  h1{
-    font-size:19px;
-    font-weight:800;
-    letter-spacing:-0.02em;
-    margin:0 0 4px;
-  }
-  .sub{
-    color:var(--muted);
-    font-size:13px;
-    margin:0 0 20px;
-    text-align:center;
-  }
-  .layout{
-    width:100%;
-    max-width:1000px;
-    display:flex;
-    gap:24px;
-    flex-wrap:wrap;
-    justify-content:center;
-  }
-  .stage-col{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:14px;
-  }
-  #stage{
-    position:relative;
-    width:340px;
-    max-width:88vw;
-    background:#000;
-    border-radius:14px;
-    overflow:hidden;
-    border:1px solid var(--line);
-    display:flex;
-    flex-direction:column;
-  }
-  #topBar{
-    background:#000;
-    padding:22px 16px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    min-height:60px;
-  }
-  #topText{
-    color:#fff;
-    font-weight:800;
-    font-size:20px;
-    line-height:1.28;
-    letter-spacing:-0.01em;
-    white-space:pre-wrap;
-    word-break:break-word;
-  }
-  #mediaWrap{
-    position:relative;
-    background:#000;
-    overflow:hidden;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    height:300px;
-  }
-  #mediaWrap img,#mediaWrap video{
-    width:100%;
-    height:100%;
-    object-fit:cover;
-    background:#000;
-    display:block;
-  }
-  #mediaPlaceholder{
-    color:var(--muted);
-    font-size:13px;
-    text-align:center;
-    padding:20px;
-  }
-  #bottomBar{
-    background:#000;
-    padding:14px 16px 18px;
-  }
-  .profile-row{
-    display:flex;
-    align-items:center;
-    gap:9px;
-    margin-bottom:9px;
-  }
-  #avatar{
-    width:34px;
-    height:34px;
-    border-radius:50%;
-    background:linear-gradient(135deg,#6a5cff,#3b9eff);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-weight:800;
-    font-size:15px;
-    color:#fff;
-    overflow:hidden;
-    flex-shrink:0;
-  }
-  #avatar img{width:100%;height:100%;object-fit:cover;}
-  .names{
-    display:flex;
-    flex-direction:column;
-    line-height:1.15;
-  }
-  .name-line{
-    display:flex;
-    align-items:center;
-    gap:4px;
-    font-weight:800;
-    font-size:14px;
-    color:#fff;
-  }
-  .check{
-    width:14px;
-    height:14px;
-    flex-shrink:0;
-  }
-  .handle{
-    color:var(--muted);
-    font-size:12.5px;
-    font-weight:500;
-  }
-  #captionText{
-    color:#fff;
-    font-weight:700;
-    font-size:14.5px;
-    line-height:1.35;
-    white-space:pre-wrap;
-    word-break:break-word;
-  }
-  .panel{
-    width:340px;
-    max-width:88vw;
-    background:var(--panel);
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:18px;
-    display:flex;
-    flex-direction:column;
-    gap:16px;
-  }
-  .field label{
-    display:block;
-    font-size:12px;
-    font-weight:700;
-    text-transform:uppercase;
-    letter-spacing:0.04em;
-    color:var(--muted);
-    margin-bottom:6px;
-  }
-  textarea,input[type=text]{
-    width:100%;
-    background:var(--panel2);
-    border:1px solid var(--line);
-    border-radius:8px;
-    color:var(--text);
-    padding:10px 11px;
-    font-size:14px;
-    font-family:inherit;
-    resize:vertical;
-  }
-  textarea{min-height:64px;}
-  input[type=file]{
-    width:100%;
-    font-size:12.5px;
-    color:var(--muted);
-  }
-  .upload-row{
-    display:flex;
-    gap:8px;
-  }
-  .upload-btn{
-    flex:1;
-    background:var(--panel2);
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:10px;
-    text-align:center;
-    font-size:13px;
-    font-weight:700;
-    cursor:pointer;
-    color:var(--text);
-  }
-  .upload-btn:hover{border-color:var(--accent);}
-  .upload-btn input{display:none;}
-  button.action{
-    background:var(--accent);
-    border:none;
-    border-radius:9px;
-    color:#fff;
-    font-weight:800;
-    font-size:14px;
-    padding:12px;
-    cursor:pointer;
-    width:100%;
-  }
-  button.action:hover{opacity:0.9;}
-  button.action:disabled{opacity:0.4;cursor:not-allowed;}
-  .hint{
-    font-size:11.5px;
-    color:var(--muted);
-    line-height:1.4;
-  }
-  #videoNote{
-    display:none;
-    background:#241f0f;
-    border:1px solid #4a3f14;
-    color:#e8c568;
-    font-size:12px;
-    padding:9px 10px;
-    border-radius:8px;
-    line-height:1.4;
-  }
+:root{
+  --bg:#0b0c10;
+  --panel:#15171c;
+  --panel2:#1c1f26;
+  --accent:#3b9eff;
+  --text:#f5f6f7;
+  --muted:#9aa0a8;
+  --line:#2a2d34;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:24px 14px 60px;
+}
+
+h1{
+  font-size:19px;
+  font-weight:800;
+  margin:0 0 4px;
+}
+
+.sub{
+  color:var(--muted);
+  font-size:13px;
+  margin:0 0 20px;
+  text-align:center;
+}
+
+.layout{
+  width:100%;
+  max-width:1000px;
+  display:flex;
+  gap:24px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.stage-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+}
+
+#stage{
+  position:relative;
+  width:340px;
+  max-width:88vw;
+  background:#000;
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid var(--line);
+}
+
+#topBar{
+  background:#000;
+  padding:22px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  min-height:60px;
+}
+
+#topText{
+  color:#fff;
+  font-weight:800;
+  font-size:20px;
+  line-height:1.28;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+
+#mediaWrap{
+  position:relative;
+  background:#000;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:300px;
+}
+
+#mediaWrap img,
+#mediaWrap video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background:#000;
+  display:block;
+}
+
+#mediaPlaceholder{
+  color:var(--muted);
+  font-size:13px;
+  text-align:center;
+  padding:20px;
+}
+
+#bottomBar{
+  background:#000;
+  padding:14px 16px 18px;
+}
+
+.profile-row{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-bottom:9px;
+}
+
+#avatar{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#6a5cff,#3b9eff);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  font-size:15px;
+  color:#fff;
+  overflow:hidden;
+  flex-shrink:0;
+}
+
+#avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.names{
+  display:flex;
+  flex-direction:column;
+  line-height:1.15;
+}
+
+.name-line{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  font-weight:800;
+  font-size:14px;
+  color:#fff;
+}
+
+.check{
+  width:14px;
+  height:14px;
+  flex-shrink:0;
+}
+
+.handle{
+  color:var(--muted);
+  font-size:12.5px;
+  font-weight:500;
+}
+
+#captionText{
+  color:#fff;
+  font-weight:700;
+  font-size:14.5px;
+  line-height:1.35;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+
+.panel{
+  width:340px;
+  max-width:88vw;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.field label{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+
+textarea{
+  width:100%;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:8px;
+  color:var(--text);
+  padding:10px 11px;
+  font-size:14px;
+  font-family:inherit;
+  resize:vertical;
+  min-height:64px;
+}
+
+input[type=file]{
+  width:100%;
+  font-size:12.5px;
+  color:var(--muted);
+}
+
+.upload-row{
+  display:flex;
+  gap:8px;
+}
+
+.upload-btn{
+  flex:1;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px;
+  text-align:center;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  color:var(--text);
+}
+
+.upload-btn:hover{
+  border-color:var(--accent);
+}
+
+.upload-btn input{
+  display:none;
+}
+
+button.action{
+  background:var(--accent);
+  border:none;
+  border-radius:9px;
+  color:#fff;
+  font-weight:800;
+  font-size:14px;
+  padding:12px;
+  cursor:pointer;
+  width:100%;
+}
+
+button.action:hover{
+  opacity:.9;
+}
+
+button.action:disabled{
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+.hint{
+  font-size:11.5px;
+  color:var(--muted);
+  line-height:1.4;
+}
+
+#videoNote{
+  display:none;
+  background:#241f0f;
+  border:1px solid #4a3f14;
+  color:#e8c568;
+  font-size:12px;
+  padding:9px 10px;
+  border-radius:8px;
+  line-height:1.4;
+}
 </style>
 </head>
+
 <body>
 
 <h1>Slady Template Maker</h1>
-<p class="sub">Same layout as the fan-account template — built for @slady4real</p>
+
+<p class="sub">
+Same layout as the fan-account template — built for @slady4real
+</p>
 
 <div class="layout">
 
   <div class="stage-col">
+
     <div id="stage">
-      <div id="topBar"><div id="topText">Type your top text →</div></div>
-      <div id="mediaWrap">
-        <div id="mediaPlaceholder">Upload an image or video</div>
+
+      <div id="topBar">
+        <div id="topText">Type your top text →</div>
       </div>
+
+      <div id="mediaWrap">
+        <div id="mediaPlaceholder">
+          Upload an image or video
+        </div>
+      </div>
+
       <div id="bottomBar">
+
         <div class="profile-row">
-          <div id="avatar"><img src="data:image/jpeg;base64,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" alt="Slady"></div>
+
+          <div id="avatar">
+            <span>S</span>
+          </div>
+
           <div class="names">
+
             <div class="name-line">
               Slady
-              <svg class="check" viewBox="0 0 22 22"><path fill="var(--accent)" d="M11 0l2.6 1.6 3-.4 1.4 2.7 2.7 1.4-.4 3L22 11l-1.7 2.6.4 3-2.7 1.4-1.4 2.7-3-.4L11 22l-2.6-1.7-3 .4-1.4-2.7-2.7-1.4.4-3L0 11l1.7-2.6-.4-3 2.7-1.4L5.4 1.2l3 .4z"/><path fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6.5 11.2l2.8 2.8 6.2-6.2"/></svg>
+
+              <svg class="check" viewBox="0 0 22 22">
+                <path
+                  fill="var(--accent)"
+                  d="M11 0l2.6 1.6 3-.4 1.4 2.7 2.7 1.4-.4 3L22 11l-1.7 2.6.4 3-2.7 1.4-1.4 2.7-3-.4L11 22l-2.6-1.7-3 .4-1.4-2.7-2.7-1.4.4-3L0 11l1.7-2.6-.4-3 2.7-1.4L5.4 1.2l3 .4z"
+                />
+
+                <path
+                  fill="none"
+                  stroke="#fff"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6.5 11.2l2.8 2.8 6.2-6.2"
+                />
+              </svg>
+
             </div>
-            <div class="handle">@slady4real</div>
+
+            <div class="handle">
+              @slady4real
+            </div>
+
           </div>
+
         </div>
-        <div id="captionText">Type your caption below</div>
+
+        <div id="captionText">
+          Type your caption below
+        </div>
+
       </div>
+
     </div>
-    <div id="videoNote">Video export: the finished video is rendered directly in the browser — no screen recording.</div>
+
+    <div id="videoNote">
+      Video export uses your browser's built-in recording system.
+    </div>
+
   </div>
 
+
   <div class="panel">
+
     <div class="field">
+
       <label>Top text</label>
-      <textarea id="topInput" placeholder="e.g. In No Way Home (2021)...">Type your top text →</textarea>
+
+      <textarea
+        id="topInput"
+        placeholder="e.g. In No Way Home (2021)..."
+      >Type your top text →</textarea>
+
     </div>
 
+
     <div class="field">
+
       <label>Bottom caption</label>
-      <textarea id="captionInput" placeholder="e.g. Tobey's look was...">Type your caption below</textarea>
+
+      <textarea
+        id="captionInput"
+        placeholder="e.g. Tobey's look was..."
+      >Type your caption below</textarea>
+
     </div>
 
+
     <div class="field">
+
       <label>Media</label>
+
       <div class="upload-row">
-        <label class="upload-btn">📷 Image
-          <input type="file" id="imgInput" accept="image/*">
+
+        <label class="upload-btn">
+          📷 IMAGE
+
+          <input
+            type="file"
+            id="imgInput"
+            accept="image/*"
+          >
+
         </label>
-        <label class="upload-btn">🎬 Video
-          <input type="file" id="vidInput" accept="video/*">
+
+
+        <label class="upload-btn">
+          🎬 VIDEO
+
+          <input
+            type="file"
+            id="vidInput"
+            accept="video/*"
+          >
+
         </label>
+
       </div>
+
     </div>
+
 
     <div class="field">
+
       <label>Profile picture (optional)</label>
-      <input type="file" id="avatarInput" accept="image/*">
+
+      <input
+        type="file"
+        id="avatarInput"
+        accept="image/*"
+      >
+
     </div>
 
-    <button class="action" id="downloadBtn">Download Image</button>
-    <p class="hint" id="progressHint">Works fully offline in your browser — nothing uploads anywhere. Image mode gives you a clean PNG. Video mode bakes the overlay into an actual downloadable .webm video, audio included.</p>
+
+    <button
+      class="action"
+      id="downloadBtn"
+    >
+      Download Image
+    </button>
+
+
+    <p
+      class="hint"
+      id="progressHint"
+    >
+      Image mode gives you a clean PNG. Video mode creates a downloadable WebM video directly in your browser.
+    </p>
+
   </div>
 
 </div>
 
-<canvas id="exportCanvas" style="display:none;"></canvas>
+
+<canvas
+  id="exportCanvas"
+  style="display:none"
+></canvas>
 
 
 <script>
-const topInput = document.getElementById('topInput');
-const captionInput = document.getElementById('captionInput');
-const topText = document.getElementById('topText');
-const captionText = document.getElementById('captionText');
-const mediaWrap = document.getElementById('mediaWrap');
-const imgInput = document.getElementById('imgInput');
-const vidInput = document.getElementById('vidInput');
-const avatarInput = document.getElementById('avatarInput');
-const avatar = document.getElementById('avatar');
-const downloadBtn = document.getElementById('downloadBtn');
-const videoNote = document.getElementById('videoNote');
-const progressHint = document.getElementById('progressHint');
-const stage = document.getElementById('stage');
 
-let mediaMode = null; // 'image' | 'video'
-let currentImg = null;
-let currentVideo = null;
+const topInput =
+  document.getElementById("topInput");
 
-// Clamp media height so extreme aspect ratios (ultra-wide or ultra-tall) don't break the layout
-function fitMediaHeight(naturalW, naturalH) {
-  if (!naturalW || !naturalH) return;
-  const stageW = stage.offsetWidth;
-  const ratio = naturalW / naturalH; // width / height
-  let h = stageW / ratio;
-  const minH = stageW * 0.5;   // never squash shorter than half the stage width
-  const maxH = stageW * 1.8;   // never stretch taller than 1.8x the stage width
-  h = Math.max(minH, Math.min(maxH, h));
-  mediaWrap.style.height = Math.round(h) + 'px';
+const captionInput =
+  document.getElementById("captionInput");
+
+const topText =
+  document.getElementById("topText");
+
+const captionText =
+  document.getElementById("captionText");
+
+const mediaWrap =
+  document.getElementById("mediaWrap");
+
+const imgInput =
+  document.getElementById("imgInput");
+
+const vidInput =
+  document.getElementById("vidInput");
+
+const avatarInput =
+  document.getElementById("avatarInput");
+
+const avatar =
+  document.getElementById("avatar");
+
+const downloadBtn =
+  document.getElementById("downloadBtn");
+
+const progressHint =
+  document.getElementById("progressHint");
+
+const videoNote =
+  document.getElementById("videoNote");
+
+const stage =
+  document.getElementById("stage");
+
+
+let mediaMode = null;
+let currentObjectURL = null;
+
+
+function fitMediaHeight(w,h){
+
+  if(!w || !h) return;
+
+  const stageW =
+    stage.offsetWidth;
+
+  const ratio = w / h;
+
+  let height =
+    stageW / ratio;
+
+  const minH =
+    stageW * .5;
+
+  const maxH =
+    stageW * 1.8;
+
+  height =
+    Math.max(
+      minH,
+      Math.min(maxH,height)
+    );
+
+  mediaWrap.style.height =
+    Math.round(height) + "px";
 }
 
-topInput.addEventListener('input', () => {
-  topText.textContent = topInput.value || 'Type your top text →';
-});
-captionInput.addEventListener('input', () => {
-  captionText.textContent = captionInput.value || 'Type your caption below';
-});
 
-imgInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  mediaWrap.innerHTML = `<img id="mediaEl" src="${url}">`;
-  mediaMode = 'image';
-  videoNote.style.display = 'none';
-  downloadBtn.textContent = 'Download Image';
-  const el = document.getElementById('mediaEl');
-  el.onload = () => fitMediaHeight(el.naturalWidth, el.naturalHeight);
-});
+topInput.addEventListener(
+  "input",
+  () => {
 
-vidInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  mediaWrap.innerHTML = `<video id="mediaEl" src="${url}" autoplay loop muted playsinline controls></video>`;
-  mediaMode = 'video';
-  videoNote.style.display = 'none';
-  downloadBtn.textContent = 'Download Video';
-  progressHint.textContent = 'Video mode: upload your video, enter your text, then download the finished template. No screen recording — the video is encoded directly.';
-  const el = document.getElementById('mediaEl');
-  el.onloadedmetadata = () => fitMediaHeight(el.videoWidth, el.videoHeight);
-});
+    topText.textContent =
+      topInput.value ||
+      "Type your top text →";
 
-avatarInput.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  avatar.innerHTML = `<img src="${url}">`;
-});
+  }
+);
 
-function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-  const paragraphs = text.split('\n');
+
+captionInput.addEventListener(
+  "input",
+  () => {
+
+    captionText.textContent =
+      captionInput.value ||
+      "Type your caption below";
+
+  }
+);
+
+
+function revokeOldURL(){
+
+  if(currentObjectURL){
+
+    URL.revokeObjectURL(
+      currentObjectURL
+    );
+
+    currentObjectURL = null;
+  }
+
+}
+
+
+/* IMAGE */
+
+imgInput.addEventListener(
+  "change",
+  e => {
+
+    const file =
+      e.target.files[0];
+
+    if(!file) return;
+
+    revokeOldURL();
+
+    currentObjectURL =
+      URL.createObjectURL(file);
+
+    mediaWrap.innerHTML =
+      `<img id="mediaEl">`;
+
+    const img =
+      document.getElementById("mediaEl");
+
+    img.src =
+      currentObjectURL;
+
+    mediaMode =
+      "image";
+
+    videoNote.style.display =
+      "none";
+
+    downloadBtn.textContent =
+      "Download Image";
+
+    progressHint.textContent =
+      "Image mode: your image is processed locally in your browser.";
+
+    img.onload = () => {
+
+      fitMediaHeight(
+        img.naturalWidth,
+        img.naturalHeight
+      );
+
+    };
+
+  }
+);
+
+
+/* VIDEO */
+
+vidInput.addEventListener(
+  "change",
+  e => {
+
+    const file =
+      e.target.files[0];
+
+    if(!file) return;
+
+    revokeOldURL();
+
+    currentObjectURL =
+      URL.createObjectURL(file);
+
+    mediaWrap.innerHTML =
+      `<video
+        id="mediaEl"
+        autoplay
+        loop
+        muted
+        playsinline
+        controls
+      ></video>`;
+
+    const video =
+      document.getElementById("mediaEl");
+
+    video.src =
+      currentObjectURL;
+
+    mediaMode =
+      "video";
+
+    videoNote.style.display =
+      "block";
+
+    downloadBtn.textContent =
+      "Download Video";
+
+    progressHint.textContent =
+      "Video mode: the final template is rendered from the video itself — no screen recording.";
+
+    video.onloadedmetadata = () => {
+
+      fitMediaHeight(
+        video.videoWidth,
+        video.videoHeight
+      );
+
+    };
+
+    video.play().catch(()=>{});
+
+  }
+);
+
+
+/* PROFILE PICTURE */
+
+avatarInput.addEventListener(
+  "change",
+  e => {
+
+    const file =
+      e.target.files[0];
+
+    if(!file) return;
+
+    const url =
+      URL.createObjectURL(file);
+
+    avatar.innerHTML =
+      `<img src="${url}" alt="Profile">`;
+
+  }
+);
+
+
+/* TEXT WRAPPING */
+
+function wrapText(
+  ctx,
+  text,
+  x,
+  y,
+  maxWidth,
+  lineHeight
+){
+
+  const paragraphs =
+    text.split("\n");
+
   let curY = y;
+
   const lines = [];
-  paragraphs.forEach(p => {
-    const words = p.split(' ');
-    let line = '';
-    for (let n = 0; n < words.length; n++) {
-      const testLine = line + words[n] + ' ';
-      const metrics = ctx.measureText(testLine);
-      if (metrics.width > maxWidth && n > 0) {
-        lines.push(line.trim());
-        line = words[n] + ' ';
-      } else {
-        line = testLine;
+
+  paragraphs.forEach(
+    paragraph => {
+
+      const words =
+        paragraph.split(" ");
+
+      let line = "";
+
+      for(
+        let i=0;
+        i<words.length;
+        i++
+      ){
+
+        const test =
+          line +
+          words[i] +
+          " ";
+
+        const width =
+          ctx.measureText(test).width;
+
+        if(
+          width > maxWidth &&
+          i > 0
+        ){
+
+          lines.push(
+            line.trim()
+          );
+
+          line =
+            words[i] + " ";
+
+        }else{
+
+          line =
+            test;
+
+        }
+
       }
+
+      lines.push(
+        line.trim()
+      );
+
     }
-    lines.push(line.trim());
-  });
-  lines.forEach(l => {
-    ctx.fillText(l, x, curY);
-    curY += lineHeight;
-  });
+  );
+
+  lines.forEach(
+    line => {
+
+      ctx.fillText(
+        line,
+        x,
+        curY
+      );
+
+      curY += lineHeight;
+
+    }
+  );
+
   return curY;
 }
 
-function drawFrame(ctx, canvasW, canvasH, mediaEl) {
-  const scale = canvasW / stage.offsetWidth;
 
-  const topBarEl = document.getElementById('topBar');
-  const mediaWrapEl = document.getElementById('mediaWrap');
-  const bottomBarEl = document.getElementById('bottomBar');
+/* DRAW TEMPLATE */
 
-  const topH = Math.round(topBarEl.offsetHeight * scale);
-  const mediaH = Math.round(mediaWrapEl.offsetHeight * scale);
-  const bottomH = Math.round(bottomBarEl.offsetHeight * scale);
+function drawFrame(
+  ctx,
+  canvasW,
+  canvasH,
+  mediaEl
+){
 
-  // background
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, 0, canvasW, canvasH);
+  const scale =
+    canvasW /
+    stage.offsetWidth;
 
-  // top text
-  ctx.fillStyle = '#fff';
-  ctx.font = `800 ${Math.round(20*scale)}px -apple-system, Helvetica, Arial, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  const topPad = 22*scale;
-  const lineH = 20*scale*1.28;
-  wrapText(ctx, topInput.value || ' ', canvasW/2, topPad, canvasW - 32*scale, lineH);
+  const topBarEl =
+    document.getElementById(
+      "topBar"
+    );
 
-  // media area background
-  const mediaY = topH;
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, mediaY, canvasW, mediaH);
+  const mediaWrapEl =
+    document.getElementById(
+      "mediaWrap"
+    );
 
-  // media (cover-fit, matching the live preview's sizing which is already fit to this media's real aspect ratio)
-  const mw = mediaEl.videoWidth || mediaEl.naturalWidth || mediaEl.width;
-  const mh = mediaEl.videoHeight || mediaEl.naturalHeight || mediaEl.height;
-  if (mw && mh) {
-    const areaRatio = canvasW / mediaH;
-    const srcRatio = mw / mh;
-    let sx, sy, sw, sh;
-    if (srcRatio > areaRatio) {
+  const bottomBarEl =
+    document.getElementById(
+      "bottomBar"
+    );
+
+
+  const topH =
+    Math.round(
+      topBarEl.offsetHeight *
+      scale
+    );
+
+  const mediaH =
+    Math.round(
+      mediaWrapEl.offsetHeight *
+      scale
+    );
+
+  const bottomH =
+    canvasH -
+    topH -
+    mediaH;
+
+
+  /* BLACK BACKGROUND */
+
+  ctx.fillStyle =
+    "#000";
+
+  ctx.fillRect(
+    0,
+    0,
+    canvasW,
+    canvasH
+  );
+
+
+  /* TOP TEXT */
+
+  ctx.fillStyle =
+    "#fff";
+
+  ctx.font =
+    `800 ${Math.round(
+      20 * scale
+    )}px Arial`;
+
+  ctx.textAlign =
+    "center";
+
+  ctx.textBaseline =
+    "top";
+
+  wrapText(
+    ctx,
+    topInput.value || " ",
+    canvasW / 2,
+    22 * scale,
+    canvasW - 32 * scale,
+    20 * scale * 1.28
+  );
+
+
+  /* MEDIA */
+
+  const mediaY =
+    topH;
+
+  ctx.fillStyle =
+    "#000";
+
+  ctx.fillRect(
+    0,
+    mediaY,
+    canvasW,
+    mediaH
+  );
+
+
+  const mw =
+    mediaEl.videoWidth ||
+    mediaEl.naturalWidth;
+
+  const mh =
+    mediaEl.videoHeight ||
+    mediaEl.naturalHeight;
+
+
+  if(mw && mh){
+
+    const areaRatio =
+      canvasW / mediaH;
+
+    const sourceRatio =
+      mw / mh;
+
+    let sx,sy,sw,sh;
+
+
+    if(
+      sourceRatio >
+      areaRatio
+    ){
+
       sh = mh;
-      sw = mh * areaRatio;
-      sx = (mw - sw) / 2;
+
+      sw =
+        mh * areaRatio;
+
+      sx =
+        (mw - sw) / 2;
+
       sy = 0;
-    } else {
+
+    }else{
+
       sw = mw;
-      sh = mw / areaRatio;
+
+      sh =
+        mw / areaRatio;
+
       sx = 0;
-      sy = (mh - sh) / 2;
+
+      sy =
+        (mh - sh) / 2;
+
     }
-    ctx.drawImage(mediaEl, sx, sy, sw, sh, 0, mediaY, canvasW, mediaH);
+
+
+    ctx.drawImage(
+      mediaEl,
+      sx,
+      sy,
+      sw,
+      sh,
+      0,
+      mediaY,
+      canvasW,
+      mediaH
+    );
+
   }
 
-  // bottom bar background
-  const bottomY = mediaY + mediaH;
-  ctx.fillStyle = '#000';
-  ctx.fillRect(0, bottomY, canvasW, bottomH);
 
-  // avatar circle
-  const avR = 17*scale;
-  const avCx = 16*scale + avR;
-  const avCy = bottomY + 14*scale + avR;
+  /* BOTTOM BAR */
+
+  const bottomY =
+    mediaY + mediaH;
+
+  ctx.fillStyle =
+    "#000";
+
+  ctx.fillRect(
+    0,
+    bottomY,
+    canvasW,
+    bottomH
+  );
+
+
+  /* AVATAR */
+
+  const avR =
+    17 * scale;
+
+  const avCx =
+    16 * scale + avR;
+
+  const avCy =
+    bottomY +
+    14 * scale +
+    avR;
+
+
   ctx.save();
+
   ctx.beginPath();
-  ctx.arc(avCx, avCy, avR, 0, Math.PI*2);
-  ctx.closePath();
+
+  ctx.arc(
+    avCx,
+    avCy,
+    avR,
+    0,
+    Math.PI * 2
+  );
+
   ctx.clip();
-  const avImg = avatar.querySelector('img');
-  if (avImg) {
-    ctx.drawImage(avImg, avCx-avR, avCy-avR, avR*2, avR*2);
-  } else {
-    const grad = ctx.createLinearGradient(avCx-avR, avCy-avR, avCx+avR, avCy+avR);
-    grad.addColorStop(0, '#6a5cff');
-    grad.addColorStop(1, '#3b9eff');
-    ctx.fillStyle = grad;
-    ctx.fillRect(avCx-avR, avCy-avR, avR*2, avR*2);
-    ctx.fillStyle = '#fff';
-    ctx.font = `800 ${Math.round(15*scale)}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('S', avCx, avCy+1);
+
+
+  const avImg =
+    avatar.querySelector("img");
+
+
+  if(avImg){
+
+    ctx.drawImage(
+      avImg,
+      avCx - avR,
+      avCy - avR,
+      avR * 2,
+      avR * 2
+    );
+
+  }else{
+
+    const gradient =
+      ctx.createLinearGradient(
+        avCx-avR,
+        avCy-avR,
+        avCx+avR,
+        avCy+avR
+      );
+
+    gradient.addColorStop(
+      0,
+      "#6a5cff"
+    );
+
+    gradient.addColorStop(
+      1,
+      "#3b9eff"
+    );
+
+    ctx.fillStyle =
+      gradient;
+
+    ctx.fillRect(
+      avCx-avR,
+      avCy-avR,
+      avR*2,
+      avR*2
+    );
+
+    ctx.fillStyle =
+      "#fff";
+
+    ctx.font =
+      `800 ${Math.round(
+        15 * scale
+      )}px Arial`;
+
+    ctx.textAlign =
+      "center";
+
+    ctx.textBaseline =
+      "middle";
+
+    ctx.fillText(
+      "S",
+      avCx,
+      avCy
+    );
+
   }
+
   ctx.restore();
 
-  // name + handle
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  const nameX = avCx + avR + 9*scale;
-  ctx.fillStyle = '#fff';
-  ctx.font = `800 ${Math.round(14*scale)}px sans-serif`;
-  ctx.fillText('Slady', nameX, avCy - 1*scale);
-  // checkmark
-  const nameWidth = ctx.measureText('Slady').width;
-  const badgeX = nameX + nameWidth + 5*scale;
-  const badgeY = avCy - 1*scale - 10*scale;
-  const badgeR = 7*scale;
-  ctx.fillStyle = '#3b9eff';
+
+  /* NAME */
+
+  ctx.textAlign =
+    "left";
+
+  ctx.textBaseline =
+    "alphabetic";
+
+  const nameX =
+    avCx +
+    avR +
+    9 * scale;
+
+
+  ctx.fillStyle =
+    "#fff";
+
+  ctx.font =
+    `800 ${Math.round(
+      14 * scale
+    )}px Arial`;
+
+  ctx.fillText(
+    "Slady",
+    nameX,
+    avCy - 1 * scale
+  );
+
+
+  /* VERIFIED BADGE */
+
+  const nameWidth =
+    ctx.measureText(
+      "Slady"
+    ).width;
+
+  const badgeX =
+    nameX +
+    nameWidth +
+    5 * scale;
+
+  const badgeY =
+    avCy -
+    1 * scale -
+    10 * scale;
+
+  const badgeR =
+    7 * scale;
+
+
+  ctx.fillStyle =
+    "#3b9eff";
+
   ctx.beginPath();
-  ctx.arc(badgeX+badgeR, badgeY+badgeR, badgeR, 0, Math.PI*2);
+
+  ctx.arc(
+    badgeX + badgeR,
+    badgeY + badgeR,
+    badgeR,
+    0,
+    Math.PI * 2
+  );
+
   ctx.fill();
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = Math.max(1, 1.4*scale);
+
+
+  ctx.strokeStyle =
+    "#fff";
+
+  ctx.lineWidth =
+    Math.max(
+      1,
+      1.4 * scale
+    );
+
   ctx.beginPath();
-  ctx.moveTo(badgeX+badgeR-3.2*scale, badgeY+badgeR);
-  ctx.lineTo(badgeX+badgeR-0.8*scale, badgeY+badgeR+2.6*scale);
-  ctx.lineTo(badgeX+badgeR+3.4*scale, badgeY+badgeR-3*scale);
+
+  ctx.moveTo(
+    badgeX + badgeR - 3.2 * scale,
+    badgeY + badgeR
+  );
+
+  ctx.lineTo(
+    badgeX + badgeR - .8 * scale,
+    badgeY + badgeR + 2.6 * scale
+  );
+
+  ctx.lineTo(
+    badgeX + badgeR + 3.4 * scale,
+    badgeY + badgeR - 3 * scale
+  );
+
   ctx.stroke();
 
-  ctx.fillStyle = '#9aa0a8';
-  ctx.font = `500 ${Math.round(12.5*scale)}px sans-serif`;
-  ctx.fillText('@slady4real', nameX, avCy + 14*scale);
 
-  // caption
-  ctx.fillStyle = '#fff';
-  ctx.font = `700 ${Math.round(14.5*scale)}px sans-serif`;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
-  wrapText(ctx, captionInput.value || ' ', 16*scale, bottomY + 14*scale + avR*2 + 9*scale, canvasW - 32*scale, 14.5*scale*1.35);
+  /* HANDLE */
+
+  ctx.fillStyle =
+    "#9aa0a8";
+
+  ctx.font =
+    `500 ${Math.round(
+      12.5 * scale
+    )}px Arial`;
+
+  ctx.fillText(
+    "@slady4real",
+    nameX,
+    avCy + 14 * scale
+  );
+
+
+  /* CAPTION */
+
+  ctx.fillStyle =
+    "#fff";
+
+  ctx.font =
+    `700 ${Math.round(
+      14.5 * scale
+    )}px Arial`;
+
+  ctx.textAlign =
+    "left";
+
+  ctx.textBaseline =
+    "top";
+
+  wrapText(
+    ctx,
+    captionInput.value || " ",
+    16 * scale,
+    bottomY +
+      14 * scale +
+      avR * 2 +
+      9 * scale,
+    canvasW -
+      32 * scale,
+    14.5 * scale * 1.35
+  );
+
 }
 
-function downloadImage() {
-  const mediaEl = document.getElementById('mediaEl');
-  if (!mediaEl) { alert('Upload an image or video first.'); return; }
 
-  const canvasW = 1440;
-  const canvasH = Math.round(canvasW * (stage.offsetHeight / stage.offsetWidth));
-  const canvas = document.getElementById('exportCanvas');
-  canvas.width = canvasW;
-  canvas.height = canvasH;
-  const ctx = canvas.getContext('2d');
+/* IMAGE EXPORT */
 
-  drawFrame(ctx, canvasW, canvasH, mediaEl);
+function downloadImage(){
 
-  const link = document.createElement('a');
-  link.download = mediaMode === 'video' ? 'slady-frame.png' : 'slady-template.png';
-  link.href = canvas.toDataURL('image/png');
+  const mediaEl =
+    document.getElementById(
+      "mediaEl"
+    );
+
+  if(!mediaEl){
+
+    alert(
+      "Upload an image or video first."
+    );
+
+    return;
+  }
+
+
+  const canvasW =
+    1440;
+
+  const canvasH =
+    Math.round(
+      canvasW *
+      (
+        stage.offsetHeight /
+        stage.offsetWidth
+      )
+    );
+
+
+  const canvas =
+    document.getElementById(
+      "exportCanvas"
+    );
+
+  canvas.width =
+    canvasW;
+
+  canvas.height =
+    canvasH;
+
+
+  const ctx =
+    canvas.getContext(
+      "2d"
+    );
+
+
+  drawFrame(
+    ctx,
+    canvasW,
+    canvasH,
+    mediaEl
+  );
+
+
+  const link =
+    document.createElement(
+      "a"
+    );
+
+  link.download =
+    "slady-template.png";
+
+  link.href =
+    canvas.toDataURL(
+      "image/png"
+    );
+
   link.click();
+
 }
 
-async function downloadVideo() {
-  const sourceFile = vidInput.files[0];
-  if (!sourceFile) { alert('Upload a video first.'); return; }
 
-  const canvasW = 1440;
-  const canvasH = Math.round(canvasW * (stage.offsetHeight / stage.offsetWidth));
-  const scale = canvasW / stage.offsetWidth;
-  const topH = Math.round(document.getElementById('topBar').offsetHeight * scale);
-  const mediaH = Math.round(document.getElementById('mediaWrap').offsetHeight * scale);
-  const bottomH = canvasH - topH - mediaH;
+/* VIDEO EXPORT */
 
-  // Build a static transparent overlay. The uploaded video itself is never
-  // screen-recorded; FFmpeg composites this overlay directly onto the source.
-  const overlay = document.createElement('canvas');
-  overlay.width = canvasW;
-  overlay.height = canvasH;
-  const octx = overlay.getContext('2d');
-  octx.clearRect(0, 0, canvasW, canvasH);
-  octx.imageSmoothingEnabled = true;
-  octx.imageSmoothingQuality = 'high';
+async function downloadVideo(){
 
-  // Top bar
-  octx.fillStyle = '#000';
-  octx.fillRect(0, 0, canvasW, topH);
-  octx.fillStyle = '#fff';
-  octx.font = `800 ${Math.round(20*scale)}px -apple-system, Helvetica, Arial, sans-serif`;
-  octx.textAlign = 'center';
-  octx.textBaseline = 'top';
-  wrapText(octx, topInput.value || ' ', canvasW/2, 22*scale, canvasW - 32*scale, 20*scale*1.28);
+  const sourceFile =
+    vidInput.files[0];
 
-  // Bottom bar
-  const bottomY = topH + mediaH;
-  octx.fillStyle = '#000';
-  octx.fillRect(0, bottomY, canvasW, bottomH);
 
-  const avR = 17*scale;
-  const avCx = 16*scale + avR;
-  const avCy = bottomY + 14*scale + avR;
-  octx.save();
-  octx.beginPath();
-  octx.arc(avCx, avCy, avR, 0, Math.PI*2);
-  octx.clip();
-  const avImg = avatar.querySelector('img');
-  if (avImg) {
-    octx.drawImage(avImg, avCx-avR, avCy-avR, avR*2, avR*2);
-  } else {
-    const grad = octx.createLinearGradient(avCx-avR, avCy-avR, avCx+avR, avCy+avR);
-    grad.addColorStop(0, '#6a5cff');
-    grad.addColorStop(1, '#3b9eff');
-    octx.fillStyle = grad;
-    octx.fillRect(avCx-avR, avCy-avR, avR*2, avR*2);
-    octx.fillStyle = '#fff';
-    octx.font = `800 ${Math.round(15*scale)}px sans-serif`;
-    octx.textAlign = 'center';
-    octx.textBaseline = 'middle';
-    octx.fillText('S', avCx, avCy+1);
+  if(!sourceFile){
+
+    alert(
+      "Upload a video first."
+    );
+
+    return;
   }
-  octx.restore();
 
-  octx.textAlign = 'left';
-  octx.textBaseline = 'alphabetic';
-  const nameX = avCx + avR + 9*scale;
-  octx.fillStyle = '#fff';
-  octx.font = `800 ${Math.round(14*scale)}px sans-serif`;
-  octx.fillText('Slady', nameX, avCy - 1*scale);
-  const nameWidth = octx.measureText('Slady').width;
-  const badgeX = nameX + nameWidth + 5*scale;
-  const badgeY = avCy - 1*scale - 10*scale;
-  const badgeR = 7*scale;
-  octx.fillStyle = '#3b9eff';
-  octx.beginPath();
-  octx.arc(badgeX+badgeR, badgeY+badgeR, badgeR, 0, Math.PI*2);
-  octx.fill();
-  octx.strokeStyle = '#fff';
-  octx.lineWidth = Math.max(1, 1.4*scale);
-  octx.beginPath();
-  octx.moveTo(badgeX+badgeR-3.2*scale, badgeY+badgeR);
-  octx.lineTo(badgeX+badgeR-0.8*scale, badgeY+badgeR+2.6*scale);
-  octx.lineTo(badgeX+badgeR+3.4*scale, badgeY+badgeR-3*scale);
-  octx.stroke();
-  octx.fillStyle = '#9aa0a8';
-  octx.font = `500 ${Math.round(12.5*scale)}px sans-serif`;
-  octx.fillText('@slady4real', nameX, avCy + 14*scale);
-  octx.fillStyle = '#fff';
-  octx.font = `700 ${Math.round(14.5*scale)}px sans-serif`;
-  octx.textBaseline = 'top';
-  wrapText(octx, captionInput.value || ' ', 16*scale, bottomY + 14*scale + avR*2 + 9*scale, canvasW - 32*scale, 14.5*scale*1.35);
 
-  const overlayBlob = await new Promise(resolve => overlay.toBlob(resolve, 'image/png'));
-  if (!overlayBlob) { alert('Could not create the template overlay.'); return; }
+  const video =
+    document.getElementById(
+      "mediaEl"
+    );
 
-  downloadBtn.disabled = true;
-  downloadBtn.textContent = 'Preparing...';
-  progressHint.textContent = 'Preparing the video engine. Your video is processed directly — no recording.';
 
-  let ffmpeg = null;
-  let blobUrls = [];
+  if(!video){
 
-  try {
-    // FFmpeg 0.12.x is much more reliable for local HTML files when its
-    // worker/core assets are converted to blob URLs first. This avoids the
-    // cross-origin Worker failure that commonly happens with content:// or file://.
-    const toBlobURL = async (url, mimeType) => {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(`Could not load FFmpeg asset (${r.status})`);
-      const b = await r.blob();
-      const u = URL.createObjectURL(new Blob([b], {type:mimeType}));
-      blobUrls.push(u);
-      return u;
-    };
+    alert(
+      "Video not loaded."
+    );
 
-    const baseFFmpeg = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/umd';
-    const baseCore = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+    return;
+  }
 
-    // Create the worker URL first, then load a patched FFmpeg bundle that
-    // explicitly uses that worker. This avoids the common UMD worker-path
-    // failure when the app is hosted on GitHub Pages.
-    const workerLoadURL = await toBlobURL(`${baseFFmpeg}/814.ffmpeg.js`, 'text/javascript');
 
-    const ffmpegScriptURL = await toBlobURL(`${baseFFmpeg}/ffmpeg.js`, 'text/javascript');
-    let ffmpegScript = await (await fetch(ffmpegScriptURL)).text();
-    ffmpegScript = ffmpegScript.replace('new URL(e.p+e.u(814),e.b)', 'r.workerLoadURL');
-    URL.revokeObjectURL(ffmpegScriptURL);
+  downloadBtn.disabled =
+    true;
 
-    const patchedFFmpegURL = URL.createObjectURL(new Blob([ffmpegScript], {type:'text/javascript'}));
-    blobUrls.push(patchedFFmpegURL);
-    await import(patchedFFmpegURL);
+  downloadBtn.textContent =
+    "Preparing...";
 
-    if (!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg) {
-      throw new Error('FFmpeg library did not load. Reload the page while online.');
+
+  progressHint.textContent =
+    "Preparing video renderer...";
+
+
+  try{
+
+    await video.play().catch(
+      ()=>{}
+    );
+
+
+    const canvas =
+      document.createElement(
+        "canvas"
+      );
+
+
+    const canvasW =
+      1440;
+
+
+    const canvasH =
+      Math.round(
+        canvasW *
+        (
+          stage.offsetHeight /
+          stage.offsetWidth
+        )
+      );
+
+
+    canvas.width =
+      canvasW;
+
+    canvas.height =
+      canvasH;
+
+
+    const ctx =
+      canvas.getContext(
+        "2d"
+      );
+
+
+    /*
+      Canvas recording:
+      The actual video is drawn frame-by-frame
+      into the template canvas.
+      This is NOT screen recording.
+    */
+
+    const stream =
+      canvas.captureStream(30);
+
+
+    /*
+      Add the original video's audio
+      if the browser exposes it.
+    */
+
+    try{
+
+      const audioContext =
+        new AudioContext();
+
+      const source =
+        audioContext.createMediaElementSource(
+          video
+        );
+
+      const destination =
+        audioContext.createMediaStreamDestination();
+
+      source.connect(
+        destination
+      );
+
+      source.connect(
+        audioContext.destination
+      );
+
+      destination.stream
+        .getAudioTracks()
+        .forEach(
+          track =>
+            stream.addTrack(track)
+        );
+
+    }catch(e){
+
+      console.warn(
+        "Audio capture unavailable:",
+        e
+      );
+
     }
 
-    ffmpeg = new FFmpegWASM.FFmpeg();
-    ffmpeg.on('progress', ({progress}) => {
-      if (Number.isFinite(progress)) {
-        downloadBtn.textContent = `Rendering ${Math.round(progress*100)}%`;
+
+    let mimeType =
+      "";
+
+
+    if(
+      MediaRecorder.isTypeSupported(
+        "video/webm;codecs=vp9,opus"
+      )
+    ){
+
+      mimeType =
+        "video/webm;codecs=vp9,opus";
+
+    }else if(
+      MediaRecorder.isTypeSupported(
+        "video/webm;codecs=vp8,opus"
+      )
+    ){
+
+      mimeType =
+        "video/webm;codecs=vp8,opus";
+
+    }else{
+
+      mimeType =
+        "video/webm";
+
+    }
+
+
+    const recorder =
+      new MediaRecorder(
+        stream,
+        {
+          mimeType:mimeType,
+          videoBitsPerSecond:8000000
+        }
+      );
+
+
+    const chunks = [];
+
+
+    recorder.ondataavailable =
+      event => {
+
+        if(
+          event.data &&
+          event.data.size > 0
+        ){
+
+          chunks.push(
+            event.data
+          );
+
+        }
+
+      };
+
+
+    const finished =
+      new Promise(
+        resolve => {
+
+          recorder.onstop =
+            resolve;
+
+        }
+      );
+
+
+    recorder.start(
+      250
+    );
+
+
+    progressHint.textContent =
+      "Rendering video...";
+
+
+    /*
+      Render using requestAnimationFrame.
+    */
+
+    let lastTime =
+      -1;
+
+
+    function render(){
+
+      if(
+        recorder.state !==
+        "recording"
+      ){
+
+        return;
+
       }
-    });
 
-    const coreURL = await toBlobURL(`${baseCore}/ffmpeg-core.js`, 'text/javascript');
-    const wasmURL = await toBlobURL(`${baseCore}/ffmpeg-core.wasm`, 'application/wasm');
 
-    downloadBtn.textContent = 'Loading engine...';
-    await ffmpeg.load({ workerLoadURL, coreURL, wasmURL });
+      drawFrame(
+        ctx,
+        canvasW,
+        canvasH,
+        video
+      );
 
-    const fetchFile = async file => new Uint8Array(await file.arrayBuffer());
-    const inputExt = (sourceFile.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g,'') || 'mp4';
-    const inputName = `input.${inputExt}`;
 
-    await ffmpeg.writeFile(inputName, await fetchFile(sourceFile));
-    await ffmpeg.writeFile('overlay.png', await fetchFile(overlayBlob));
+      const current =
+        video.currentTime;
 
-    downloadBtn.textContent = 'Rendering 0%';
-    progressHint.textContent = 'Rendering directly from the original video. The preview is NOT being recorded.';
 
-    // Scale/crop the source only inside the media area. The overlay contains
-    // the exact same top/bottom template geometry as the preview.
-    // AAC is used for MP4 compatibility; 256 kbps keeps the audio effectively
-    // transparent for normal meme videos.
-    await ffmpeg.exec([
-      '-i', inputName,
-      '-i', 'overlay.png',
-      '-filter_complex',
-      `[0:v]scale=${canvasW}:${mediaH}:force_original_aspect_ratio=increase,crop=${canvasW}:${mediaH},pad=${canvasW}:${canvasH}:0:${topH}:black[v];[v][1:v]overlay=0:0:format=auto[outv]`,
-      '-map', '[outv]',
-      '-map', '0:a?',
-      '-c:v', 'libx264',
-      '-preset', 'veryfast',
-      '-crf', '18',
-      '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac',
-      '-b:a', '256k',
-      '-movflags', '+faststart',
-      'slady-template.mp4'
-    ]);
+      if(
+        video.ended
+      ){
 
-    downloadBtn.textContent = 'Finishing...';
-    const data = await ffmpeg.readFile('slady-template.mp4');
-    const blob = new Blob([data.buffer], {type:'video/mp4'});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.download = 'slady-template.mp4';
-    link.href = url;
-    document.body.appendChild(link);
+        recorder.stop();
+
+        return;
+
+      }
+
+
+      /*
+        Loop the preview video.
+        When it reaches the end,
+        stop after one complete cycle.
+      */
+
+      if(
+        current <
+        lastTime
+      ){
+
+        recorder.stop();
+
+        return;
+
+      }
+
+
+      lastTime =
+        current;
+
+
+      requestAnimationFrame(
+        render
+      );
+
+    }
+
+
+    video.currentTime =
+      0;
+
+
+    await new Promise(
+      resolve => {
+
+        if(
+          video.readyState >= 2
+        ){
+
+          resolve();
+
+        }else{
+
+          video.onloadeddata =
+            resolve;
+
+        }
+
+      }
+    );
+
+
+    video.loop =
+      false;
+
+    video.muted =
+      false;
+
+
+    video.currentTime =
+      0;
+
+
+    await video.play();
+
+
+    render();
+
+
+    /*
+      Safety fallback:
+      stop after the source video's duration.
+    */
+
+    const duration =
+      isFinite(video.duration)
+        ? video.duration
+        : 60;
+
+
+    const timer =
+      setTimeout(
+        () => {
+
+          if(
+            recorder.state ===
+            "recording"
+          ){
+
+            recorder.stop();
+
+          }
+
+        },
+        (duration + 1) * 1000
+      );
+
+
+    await finished;
+
+
+    clearTimeout(
+      timer
+    );
+
+
+    const blob =
+      new Blob(
+        chunks,
+        {
+          type:"video/webm"
+        }
+      );
+
+
+    if(
+      blob.size === 0
+    ){
+
+      throw new Error(
+        "The browser produced an empty video."
+      );
+
+    }
+
+
+    downloadBtn.textContent =
+      "Finishing...";
+
+
+    const url =
+      URL.createObjectURL(
+        blob
+      );
+
+
+    const link =
+      document.createElement(
+        "a"
+      );
+
+
+    link.href =
+      url;
+
+    link.download =
+      "slady-template.webm";
+
+
+    document.body.appendChild(
+      link
+    );
+
     link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
 
-    progressHint.textContent = 'Done — the finished MP4 was downloaded. No screen recording was used.';
-    downloadBtn.textContent = 'Download Video';
-  } catch (err) {
-    console.error('FFmpeg export error:', err);
-    const msg = String(err && (err.message || err));
-    if (/memory|out of memory|allocation/i.test(msg)) {
-      alert('This phone ran out of memory while rendering. Try a shorter/smaller video, or use the same template on a PC.');
-    } else {
-      alert('Video rendering failed: ' + msg);
-      console.error(err);
-    }
-    progressHint.textContent = 'Export failed before changing your original video.';
-    downloadBtn.textContent = 'Download Video';
-  } finally {
-    if (ffmpeg) {
-      try { await ffmpeg.deleteFile('overlay.png'); } catch(e) {}
-      try { await ffmpeg.deleteFile('slady-template.mp4'); } catch(e) {}
-      try { await ffmpeg.terminate(); } catch(e) {}
-    }
-    blobUrls.forEach(u => URL.revokeObjectURL(u));
-    downloadBtn.disabled = false;
+    link.remove();
+
+
+    setTimeout(
+      () =>
+        URL.revokeObjectURL(
+          url
+        ),
+      60000
+    );
+
+
+    progressHint.textContent =
+      "Done — your finished WebM video was downloaded.";
+
+
+    downloadBtn.textContent =
+      "Download Video";
+
+
+    /*
+      Restore preview.
+    */
+
+    video.loop =
+      true;
+
+    video.muted =
+      true;
+
+    video.currentTime =
+      0;
+
+    video.play().catch(
+      ()=>{}
+    );
+
+
+  }catch(error){
+
+    console.error(
+      "Video export error:",
+      error
+    );
+
+
+    alert(
+      "Video export failed. Try Chrome on your PC with a shorter video."
+    );
+
+
+    progressHint.textContent =
+      "Export failed. Your original video was not changed.";
+
+
+    downloadBtn.textContent =
+      "Download Video";
+
   }
+
+
+  downloadBtn.disabled =
+    false;
+
 }
-downloadBtn.addEventListener('click', () => {
-  if (mediaMode === 'video') {
-    downloadVideo();
-  } else {
-    downloadImage();
+
+
+/* BUTTON */
+
+downloadBtn.addEventListener(
+  "click",
+  () => {
+
+    if(
+      mediaMode ===
+      "video"
+    ){
+
+      downloadVideo();
+
+    }else{
+
+      downloadImage();
+
+    }
+
   }
-});
+);
+
 </script>
 
 </body>
