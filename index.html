@@ -308,7 +308,7 @@
 
 <canvas id="exportCanvas" style="display:none;"></canvas>
 
-<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/umd/ffmpeg.min.js"></script>
+
 <script>
 const topInput = document.getElementById('topInput');
 const captionInput = document.getElementById('captionInput');
@@ -655,7 +655,20 @@ async function downloadVideo() {
     const baseFFmpeg = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/umd';
     const baseCore = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
 
-    // The 0.12 UMD package exposes FFmpeg through FFmpegWASM.
+    // Create the worker URL first, then load a patched FFmpeg bundle that
+    // explicitly uses that worker. This avoids the common UMD worker-path
+    // failure when the app is hosted on GitHub Pages.
+    const workerLoadURL = await toBlobURL(`${baseFFmpeg}/814.ffmpeg.js`, 'text/javascript');
+
+    const ffmpegScriptURL = await toBlobURL(`${baseFFmpeg}/ffmpeg.js`, 'text/javascript');
+    let ffmpegScript = await (await fetch(ffmpegScriptURL)).text();
+    ffmpegScript = ffmpegScript.replace('new URL(e.p+e.u(814),e.b)', 'r.workerLoadURL');
+    URL.revokeObjectURL(ffmpegScriptURL);
+
+    const patchedFFmpegURL = URL.createObjectURL(new Blob([ffmpegScript], {type:'text/javascript'}));
+    blobUrls.push(patchedFFmpegURL);
+    await import(patchedFFmpegURL);
+
     if (!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg) {
       throw new Error('FFmpeg library did not load. Reload the page while online.');
     }
@@ -667,9 +680,6 @@ async function downloadVideo() {
       }
     });
 
-    // Patch the class worker URL so Chrome does not try to create a Worker
-    // directly from the CDN while this page is opened from content:// or file://.
-    const workerLoadURL = await toBlobURL(`${baseFFmpeg}/814.ffmpeg.js`, 'text/javascript');
     const coreURL = await toBlobURL(`${baseCore}/ffmpeg-core.js`, 'text/javascript');
     const wasmURL = await toBlobURL(`${baseCore}/ffmpeg-core.wasm`, 'application/wasm');
 
@@ -727,7 +737,8 @@ async function downloadVideo() {
     if (/memory|out of memory|allocation/i.test(msg)) {
       alert('This phone ran out of memory while rendering. Try a shorter/smaller video, or use the same template on a PC.');
     } else {
-      alert('Video rendering could not start on this browser. Please reload the page while connected to the internet and try again.');
+      alert('Video rendering failed: ' + msg);
+      console.error(err);
     }
     progressHint.textContent = 'Export failed before changing your original video.';
     downloadBtn.textContent = 'Download Video';
