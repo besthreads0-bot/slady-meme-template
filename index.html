@@ -99,8 +99,7 @@ h1{
   height:300px;
 }
 
-#mediaWrap img,
-#mediaWrap video{
+#mediaWrap img{
   width:100%;
   height:100%;
   object-fit:cover;
@@ -225,32 +224,6 @@ input[type=file]{
   color:var(--muted);
 }
 
-.upload-row{
-  display:flex;
-  gap:8px;
-}
-
-.upload-btn{
-  flex:1;
-  background:var(--panel2);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:10px;
-  text-align:center;
-  font-size:13px;
-  font-weight:700;
-  cursor:pointer;
-  color:var(--text);
-}
-
-.upload-btn:hover{
-  border-color:var(--accent);
-}
-
-.upload-btn input{
-  display:none;
-}
-
 button.action{
   background:var(--accent);
   border:none;
@@ -267,25 +240,9 @@ button.action:hover{
   opacity:.9;
 }
 
-button.action:disabled{
-  opacity:.4;
-  cursor:not-allowed;
-}
-
 .hint{
   font-size:11.5px;
   color:var(--muted);
-  line-height:1.4;
-}
-
-#videoNote{
-  display:none;
-  background:#241f0f;
-  border:1px solid #4a3f14;
-  color:#e8c568;
-  font-size:12px;
-  padding:9px 10px;
-  border-radius:8px;
   line-height:1.4;
 }
 </style>
@@ -311,7 +268,7 @@ Same layout as the fan-account template — built for @slady4real
 
       <div id="mediaWrap">
         <div id="mediaPlaceholder">
-          Upload an image or video
+          Upload an image
         </div>
       </div>
 
@@ -330,7 +287,7 @@ Same layout as the fan-account template — built for @slady4real
 
               <svg class="check" viewBox="0 0 22 22">
                 <path
-                  fill="var(--accent)"
+                  fill="#3b9eff"
                   d="M11 0l2.6 1.6 3-.4 1.4 2.7 2.7 1.4-.4 3L22 11l-1.7 2.6.4 3-2.7 1.4-1.4 2.7-3-.4L11 22l-2.6-1.7-3 .4-1.4-2.7-2.7-1.4.4-3L0 11l1.7-2.6-.4-3 2.7-1.4L5.4 1.2l3 .4z"
                 />
 
@@ -362,99 +319,37 @@ Same layout as the fan-account template — built for @slady4real
 
     </div>
 
-    <div id="videoNote">
-      Video export uses your browser's built-in recording system.
-    </div>
-
   </div>
 
 
   <div class="panel">
 
     <div class="field">
-
       <label>Top text</label>
-
-      <textarea
-        id="topInput"
-        placeholder="e.g. In No Way Home (2021)..."
-      >Type your top text →</textarea>
-
+      <textarea id="topInput" placeholder="e.g. In No Way Home (2021)...">Type your top text →</textarea>
     </div>
 
-
     <div class="field">
-
       <label>Bottom caption</label>
-
-      <textarea
-        id="captionInput"
-        placeholder="e.g. Tobey's look was..."
-      >Type your caption below</textarea>
-
+      <textarea id="captionInput" placeholder="e.g. Tobey's look was...">Type your caption below</textarea>
     </div>
 
-
     <div class="field">
-
-      <label>Media</label>
-
-      <div class="upload-row">
-
-        <label class="upload-btn">
-          📷 IMAGE
-
-          <input
-            type="file"
-            id="imgInput"
-            accept="image/*"
-          >
-
-        </label>
-
-
-        <label class="upload-btn">
-          🎬 VIDEO
-
-          <input
-            type="file"
-            id="vidInput"
-            accept="video/*"
-          >
-
-        </label>
-
-      </div>
-
+      <label>Image</label>
+      <input type="file" id="imgInput" accept="image/*">
     </div>
 
-
     <div class="field">
-
       <label>Profile picture (optional)</label>
-
-      <input
-        type="file"
-        id="avatarInput"
-        accept="image/*"
-      >
-
+      <input type="file" id="avatarInput" accept="image/*">
     </div>
 
-
-    <button
-      class="action"
-      id="downloadBtn"
-    >
+    <button class="action" id="downloadBtn">
       Download Image
     </button>
 
-
-    <p
-      class="hint"
-      id="progressHint"
-    >
-      Image mode gives you a clean PNG. Video mode creates a downloadable WebM video directly in your browser.
+    <p class="hint">
+      Everything runs locally in your browser — nothing is uploaded anywhere.
     </p>
 
   </div>
@@ -462,1348 +357,274 @@ Same layout as the fan-account template — built for @slady4real
 </div>
 
 
-<canvas
-  id="exportCanvas"
-  style="display:none"
-></canvas>
+<canvas id="exportCanvas" style="display:none"></canvas>
 
 
 <script>
 
-const topInput =
-  document.getElementById("topInput");
+const topInput = document.getElementById("topInput");
+const captionInput = document.getElementById("captionInput");
+const topText = document.getElementById("topText");
+const captionText = document.getElementById("captionText");
+const mediaWrap = document.getElementById("mediaWrap");
+const imgInput = document.getElementById("imgInput");
+const avatarInput = document.getElementById("avatarInput");
+const avatar = document.getElementById("avatar");
+const downloadBtn = document.getElementById("downloadBtn");
+const stage = document.getElementById("stage");
 
-const captionInput =
-  document.getElementById("captionInput");
-
-const topText =
-  document.getElementById("topText");
-
-const captionText =
-  document.getElementById("captionText");
-
-const mediaWrap =
-  document.getElementById("mediaWrap");
-
-const imgInput =
-  document.getElementById("imgInput");
-
-const vidInput =
-  document.getElementById("vidInput");
-
-const avatarInput =
-  document.getElementById("avatarInput");
-
-const avatar =
-  document.getElementById("avatar");
-
-const downloadBtn =
-  document.getElementById("downloadBtn");
-
-const progressHint =
-  document.getElementById("progressHint");
-
-const videoNote =
-  document.getElementById("videoNote");
-
-const stage =
-  document.getElementById("stage");
-
-
-let mediaMode = null;
 let currentObjectURL = null;
+let avatarObjectURL = null;
 
-
-function fitMediaHeight(w,h){
-
+function fitMediaHeight(w, h){
   if(!w || !h) return;
-
-  const stageW =
-    stage.offsetWidth;
-
+  const stageW = stage.offsetWidth;
   const ratio = w / h;
-
-  let height =
-    stageW / ratio;
-
-  const minH =
-    stageW * .5;
-
-  const maxH =
-    stageW * 1.8;
-
-  height =
-    Math.max(
-      minH,
-      Math.min(maxH,height)
-    );
-
-  mediaWrap.style.height =
-    Math.round(height) + "px";
+  let height = stageW / ratio;
+  const minH = stageW * .5;
+  const maxH = stageW * 1.8;
+  height = Math.max(minH, Math.min(maxH, height));
+  mediaWrap.style.height = Math.round(height) + "px";
 }
 
+topInput.addEventListener("input", () => {
+  topText.textContent = topInput.value || "Type your top text →";
+});
 
-topInput.addEventListener(
-  "input",
-  () => {
-
-    topText.textContent =
-      topInput.value ||
-      "Type your top text →";
-
-  }
-);
-
-
-captionInput.addEventListener(
-  "input",
-  () => {
-
-    captionText.textContent =
-      captionInput.value ||
-      "Type your caption below";
-
-  }
-);
-
+captionInput.addEventListener("input", () => {
+  captionText.textContent = captionInput.value || "Type your caption below";
+});
 
 function revokeOldURL(){
-
   if(currentObjectURL){
-
-    URL.revokeObjectURL(
-      currentObjectURL
-    );
-
+    URL.revokeObjectURL(currentObjectURL);
     currentObjectURL = null;
   }
-
 }
 
+/* IMAGE UPLOAD */
+imgInput.addEventListener("change", e => {
+  const file = e.target.files[0];
+  if(!file) return;
 
-/* IMAGE */
+  revokeOldURL();
+  currentObjectURL = URL.createObjectURL(file);
 
-imgInput.addEventListener(
-  "change",
-  e => {
+  mediaWrap.innerHTML = `<img id="mediaEl">`;
+  const img = document.getElementById("mediaEl");
+  img.src = currentObjectURL;
 
-    const file =
-      e.target.files[0];
-
-    if(!file) return;
-
-    revokeOldURL();
-
-    currentObjectURL =
-      URL.createObjectURL(file);
-
-    mediaWrap.innerHTML =
-      `<img id="mediaEl">`;
-
-    const img =
-      document.getElementById("mediaEl");
-
-    img.src =
-      currentObjectURL;
-
-    mediaMode =
-      "image";
-
-    videoNote.style.display =
-      "none";
-
-    downloadBtn.textContent =
-      "Download Image";
-
-    progressHint.textContent =
-      "Image mode: your image is processed locally in your browser.";
-
-    img.onload = () => {
-
-      fitMediaHeight(
-        img.naturalWidth,
-        img.naturalHeight
-      );
-
-    };
-
-  }
-);
-
-
-/* VIDEO */
-
-vidInput.addEventListener(
-  "change",
-  e => {
-
-    const file =
-      e.target.files[0];
-
-    if(!file) return;
-
-    revokeOldURL();
-
-    currentObjectURL =
-      URL.createObjectURL(file);
-
-    mediaWrap.innerHTML =
-      `<video
-        id="mediaEl"
-        autoplay
-        loop
-        muted
-        playsinline
-        controls
-      ></video>`;
-
-    const video =
-      document.getElementById("mediaEl");
-
-    video.src =
-      currentObjectURL;
-
-    mediaMode =
-      "video";
-
-    videoNote.style.display =
-      "block";
-
-    downloadBtn.textContent =
-      "Download Video";
-
-    progressHint.textContent =
-      "Video mode: the final template is rendered from the video itself — no screen recording.";
-
-    video.onloadedmetadata = () => {
-
-      fitMediaHeight(
-        video.videoWidth,
-        video.videoHeight
-      );
-
-    };
-
-    video.play().catch(()=>{});
-
-  }
-);
-
+  img.onload = () => {
+    fitMediaHeight(img.naturalWidth, img.naturalHeight);
+  };
+});
 
 /* PROFILE PICTURE */
+avatarInput.addEventListener("change", e => {
+  const file = e.target.files[0];
+  if(!file) return;
 
-avatarInput.addEventListener(
-  "change",
-  e => {
-
-    const file =
-      e.target.files[0];
-
-    if(!file) return;
-
-    const url =
-      URL.createObjectURL(file);
-
-    avatar.innerHTML =
-      `<img src="${url}" alt="Profile">`;
-
+  if(avatarObjectURL){
+    URL.revokeObjectURL(avatarObjectURL);
   }
-);
+  avatarObjectURL = URL.createObjectURL(file);
 
+  avatar.innerHTML = `<img src="${avatarObjectURL}" alt="Profile">`;
+});
 
 /* TEXT WRAPPING */
-
-function wrapText(
-  ctx,
-  text,
-  x,
-  y,
-  maxWidth,
-  lineHeight
-){
-
-  const paragraphs =
-    text.split("\n");
-
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const paragraphs = text.split("\n");
   let curY = y;
-
   const lines = [];
 
-  paragraphs.forEach(
-    paragraph => {
+  paragraphs.forEach(paragraph => {
+    const words = paragraph.split(" ");
+    let line = "";
 
-      const words =
-        paragraph.split(" ");
+    for(let i = 0; i < words.length; i++){
+      const test = line + words[i] + " ";
+      const width = ctx.measureText(test).width;
 
-      let line = "";
-
-      for(
-        let i=0;
-        i<words.length;
-        i++
-      ){
-
-        const test =
-          line +
-          words[i] +
-          " ";
-
-        const width =
-          ctx.measureText(test).width;
-
-        if(
-          width > maxWidth &&
-          i > 0
-        ){
-
-          lines.push(
-            line.trim()
-          );
-
-          line =
-            words[i] + " ";
-
-        }else{
-
-          line =
-            test;
-
-        }
-
+      if(width > maxWidth && i > 0){
+        lines.push(line.trim());
+        line = words[i] + " ";
+      }else{
+        line = test;
       }
-
-      lines.push(
-        line.trim()
-      );
-
     }
-  );
+    lines.push(line.trim());
+  });
 
-  lines.forEach(
-    line => {
-
-      ctx.fillText(
-        line,
-        x,
-        curY
-      );
-
-      curY += lineHeight;
-
-    }
-  );
+  lines.forEach(line => {
+    ctx.fillText(line, x, curY);
+    curY += lineHeight;
+  });
 
   return curY;
 }
 
-
 /* DRAW TEMPLATE */
+function drawFrame(ctx, canvasW, canvasH, mediaEl){
+  const scale = canvasW / stage.offsetWidth;
 
-function drawFrame(
-  ctx,
-  canvasW,
-  canvasH,
-  mediaEl
-){
+  const topBarEl = document.getElementById("topBar");
+  const mediaWrapEl = document.getElementById("mediaWrap");
 
-  const scale =
-    canvasW /
-    stage.offsetWidth;
+  const topH = Math.round(topBarEl.offsetHeight * scale);
+  const mediaH = Math.round(mediaWrapEl.offsetHeight * scale);
+  const bottomH = canvasH - topH - mediaH;
 
-  const topBarEl =
-    document.getElementById(
-      "topBar"
-    );
-
-  const mediaWrapEl =
-    document.getElementById(
-      "mediaWrap"
-    );
-
-  const bottomBarEl =
-    document.getElementById(
-      "bottomBar"
-    );
-
-
-  const topH =
-    Math.round(
-      topBarEl.offsetHeight *
-      scale
-    );
-
-  const mediaH =
-    Math.round(
-      mediaWrapEl.offsetHeight *
-      scale
-    );
-
-  const bottomH =
-    canvasH -
-    topH -
-    mediaH;
-
-
-  /* BLACK BACKGROUND */
-
-  ctx.fillStyle =
-    "#000";
-
-  ctx.fillRect(
-    0,
-    0,
-    canvasW,
-    canvasH
-  );
-
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvasW, canvasH);
 
   /* TOP TEXT */
-
-  ctx.fillStyle =
-    "#fff";
-
-  ctx.font =
-    `800 ${Math.round(
-      20 * scale
-    )}px Arial`;
-
-  ctx.textAlign =
-    "center";
-
-  ctx.textBaseline =
-    "top";
+  ctx.fillStyle = "#fff";
+  ctx.font = `800 ${Math.round(20 * scale)}px Arial`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
 
   wrapText(
-    ctx,
-    topInput.value || " ",
-    canvasW / 2,
-    22 * scale,
-    canvasW - 32 * scale,
-    20 * scale * 1.28
+    ctx, topInput.value || " ",
+    canvasW / 2, 22 * scale,
+    canvasW - 32 * scale, 20 * scale * 1.28
   );
-
 
   /* MEDIA */
+  const mediaY = topH;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, mediaY, canvasW, mediaH);
 
-  const mediaY =
-    topH;
-
-  ctx.fillStyle =
-    "#000";
-
-  ctx.fillRect(
-    0,
-    mediaY,
-    canvasW,
-    mediaH
-  );
-
-
-  const mw =
-    mediaEl.videoWidth ||
-    mediaEl.naturalWidth;
-
-  const mh =
-    mediaEl.videoHeight ||
-    mediaEl.naturalHeight;
-
+  const mw = mediaEl.naturalWidth;
+  const mh = mediaEl.naturalHeight;
 
   if(mw && mh){
+    const areaRatio = canvasW / mediaH;
+    const sourceRatio = mw / mh;
+    let sx, sy, sw, sh;
 
-    const areaRatio =
-      canvasW / mediaH;
-
-    const sourceRatio =
-      mw / mh;
-
-    let sx,sy,sw,sh;
-
-
-    if(
-      sourceRatio >
-      areaRatio
-    ){
-
+    if(sourceRatio > areaRatio){
       sh = mh;
-
-      sw =
-        mh * areaRatio;
-
-      sx =
-        (mw - sw) / 2;
-
+      sw = mh * areaRatio;
+      sx = (mw - sw) / 2;
       sy = 0;
-
     }else{
-
       sw = mw;
-
-      sh =
-        mw / areaRatio;
-
+      sh = mw / areaRatio;
       sx = 0;
-
-      sy =
-        (mh - sh) / 2;
-
+      sy = (mh - sh) / 2;
     }
 
-
-    ctx.drawImage(
-      mediaEl,
-      sx,
-      sy,
-      sw,
-      sh,
-      0,
-      mediaY,
-      canvasW,
-      mediaH
-    );
-
+    ctx.drawImage(mediaEl, sx, sy, sw, sh, 0, mediaY, canvasW, mediaH);
   }
 
-
   /* BOTTOM BAR */
-
-  const bottomY =
-    mediaY + mediaH;
-
-  ctx.fillStyle =
-    "#000";
-
-  ctx.fillRect(
-    0,
-    bottomY,
-    canvasW,
-    bottomH
-  );
-
+  const bottomY = mediaY + mediaH;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, bottomY, canvasW, bottomH);
 
   /* AVATAR */
-
-  const avR =
-    17 * scale;
-
-  const avCx =
-    16 * scale + avR;
-
-  const avCy =
-    bottomY +
-    14 * scale +
-    avR;
-
+  const avR = 17 * scale;
+  const avCx = 16 * scale + avR;
+  const avCy = bottomY + 14 * scale + avR;
 
   ctx.save();
-
   ctx.beginPath();
-
-  ctx.arc(
-    avCx,
-    avCy,
-    avR,
-    0,
-    Math.PI * 2
-  );
-
+  ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
   ctx.clip();
 
-
-  const avImg =
-    avatar.querySelector("img");
-
+  const avImg = avatar.querySelector("img");
 
   if(avImg){
-
-    ctx.drawImage(
-      avImg,
-      avCx - avR,
-      avCy - avR,
-      avR * 2,
-      avR * 2
-    );
-
+    ctx.drawImage(avImg, avCx - avR, avCy - avR, avR * 2, avR * 2);
   }else{
+    const gradient = ctx.createLinearGradient(avCx - avR, avCy - avR, avCx + avR, avCy + avR);
+    gradient.addColorStop(0, "#6a5cff");
+    gradient.addColorStop(1, "#3b9eff");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(avCx - avR, avCy - avR, avR * 2, avR * 2);
 
-    const gradient =
-      ctx.createLinearGradient(
-        avCx-avR,
-        avCy-avR,
-        avCx+avR,
-        avCy+avR
-      );
-
-    gradient.addColorStop(
-      0,
-      "#6a5cff"
-    );
-
-    gradient.addColorStop(
-      1,
-      "#3b9eff"
-    );
-
-    ctx.fillStyle =
-      gradient;
-
-    ctx.fillRect(
-      avCx-avR,
-      avCy-avR,
-      avR*2,
-      avR*2
-    );
-
-    ctx.fillStyle =
-      "#fff";
-
-    ctx.font =
-      `800 ${Math.round(
-        15 * scale
-      )}px Arial`;
-
-    ctx.textAlign =
-      "center";
-
-    ctx.textBaseline =
-      "middle";
-
-    ctx.fillText(
-      "S",
-      avCx,
-      avCy
-    );
-
+    ctx.fillStyle = "#fff";
+    ctx.font = `800 ${Math.round(15 * scale)}px Arial`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("S", avCx, avCy);
   }
 
   ctx.restore();
 
-
   /* NAME */
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  const nameX = avCx + avR + 9 * scale;
 
-  ctx.textAlign =
-    "left";
-
-  ctx.textBaseline =
-    "alphabetic";
-
-  const nameX =
-    avCx +
-    avR +
-    9 * scale;
-
-
-  ctx.fillStyle =
-    "#fff";
-
-  ctx.font =
-    `800 ${Math.round(
-      14 * scale
-    )}px Arial`;
-
-  ctx.fillText(
-    "Slady",
-    nameX,
-    avCy - 1 * scale
-  );
-
+  ctx.fillStyle = "#fff";
+  ctx.font = `800 ${Math.round(14 * scale)}px Arial`;
+  ctx.fillText("Slady", nameX, avCy - 1 * scale);
 
   /* VERIFIED BADGE */
+  const nameWidth = ctx.measureText("Slady").width;
+  const badgeX = nameX + nameWidth + 5 * scale;
+  const badgeY = avCy - 1 * scale - 10 * scale;
+  const badgeR = 7 * scale;
 
-  const nameWidth =
-    ctx.measureText(
-      "Slady"
-    ).width;
-
-  const badgeX =
-    nameX +
-    nameWidth +
-    5 * scale;
-
-  const badgeY =
-    avCy -
-    1 * scale -
-    10 * scale;
-
-  const badgeR =
-    7 * scale;
-
-
-  ctx.fillStyle =
-    "#3b9eff";
-
+  ctx.fillStyle = "#3b9eff";
   ctx.beginPath();
-
-  ctx.arc(
-    badgeX + badgeR,
-    badgeY + badgeR,
-    badgeR,
-    0,
-    Math.PI * 2
-  );
-
+  ctx.arc(badgeX + badgeR, badgeY + badgeR, badgeR, 0, Math.PI * 2);
   ctx.fill();
 
-
-  ctx.strokeStyle =
-    "#fff";
-
-  ctx.lineWidth =
-    Math.max(
-      1,
-      1.4 * scale
-    );
-
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = Math.max(1, 1.4 * scale);
   ctx.beginPath();
-
-  ctx.moveTo(
-    badgeX + badgeR - 3.2 * scale,
-    badgeY + badgeR
-  );
-
-  ctx.lineTo(
-    badgeX + badgeR - .8 * scale,
-    badgeY + badgeR + 2.6 * scale
-  );
-
-  ctx.lineTo(
-    badgeX + badgeR + 3.4 * scale,
-    badgeY + badgeR - 3 * scale
-  );
-
+  ctx.moveTo(badgeX + badgeR - 3.2 * scale, badgeY + badgeR);
+  ctx.lineTo(badgeX + badgeR - .8 * scale, badgeY + badgeR + 2.6 * scale);
+  ctx.lineTo(badgeX + badgeR + 3.4 * scale, badgeY + badgeR - 3 * scale);
   ctx.stroke();
 
-
   /* HANDLE */
-
-  ctx.fillStyle =
-    "#9aa0a8";
-
-  ctx.font =
-    `500 ${Math.round(
-      12.5 * scale
-    )}px Arial`;
-
-  ctx.fillText(
-    "@slady4real",
-    nameX,
-    avCy + 14 * scale
-  );
-
+  ctx.fillStyle = "#9aa0a8";
+  ctx.font = `500 ${Math.round(12.5 * scale)}px Arial`;
+  ctx.fillText("@slady4real", nameX, avCy + 14 * scale);
 
   /* CAPTION */
-
-  ctx.fillStyle =
-    "#fff";
-
-  ctx.font =
-    `700 ${Math.round(
-      14.5 * scale
-    )}px Arial`;
-
-  ctx.textAlign =
-    "left";
-
-  ctx.textBaseline =
-    "top";
+  ctx.fillStyle = "#fff";
+  ctx.font = `700 ${Math.round(14.5 * scale)}px Arial`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
 
   wrapText(
-    ctx,
-    captionInput.value || " ",
-    16 * scale,
-    bottomY +
-      14 * scale +
-      avR * 2 +
-      9 * scale,
-    canvasW -
-      32 * scale,
-    14.5 * scale * 1.35
+    ctx, captionInput.value || " ",
+    16 * scale, bottomY + 14 * scale + avR * 2 + 9 * scale,
+    canvasW - 32 * scale, 14.5 * scale * 1.35
   );
-
 }
-
 
 /* IMAGE EXPORT */
-
 function downloadImage(){
-
-  const mediaEl =
-    document.getElementById(
-      "mediaEl"
-    );
+  const mediaEl = document.getElementById("mediaEl");
 
   if(!mediaEl){
-
-    alert(
-      "Upload an image or video first."
-    );
-
+    alert("Upload an image first.");
     return;
   }
 
+  const canvasW = 1440;
+  const canvasH = Math.round(canvasW * (stage.offsetHeight / stage.offsetWidth));
 
-  const canvasW =
-    1440;
+  const canvas = document.getElementById("exportCanvas");
+  canvas.width = canvasW;
+  canvas.height = canvasH;
 
-  const canvasH =
-    Math.round(
-      canvasW *
-      (
-        stage.offsetHeight /
-        stage.offsetWidth
-      )
-    );
+  const ctx = canvas.getContext("2d");
+  drawFrame(ctx, canvasW, canvasH, mediaEl);
 
-
-  const canvas =
-    document.getElementById(
-      "exportCanvas"
-    );
-
-  canvas.width =
-    canvasW;
-
-  canvas.height =
-    canvasH;
-
-
-  const ctx =
-    canvas.getContext(
-      "2d"
-    );
-
-
-  drawFrame(
-    ctx,
-    canvasW,
-    canvasH,
-    mediaEl
-  );
-
-
-  const link =
-    document.createElement(
-      "a"
-    );
-
-  link.download =
-    "slady-template.png";
-
-  link.href =
-    canvas.toDataURL(
-      "image/png"
-    );
-
+  const link = document.createElement("a");
+  link.download = "slady-template.png";
+  link.href = canvas.toDataURL("image/png");
   link.click();
-
 }
 
-
-/* VIDEO EXPORT */
-
-async function downloadVideo(){
-
-  const sourceFile =
-    vidInput.files[0];
-
-
-  if(!sourceFile){
-
-    alert(
-      "Upload a video first."
-    );
-
-    return;
-  }
-
-
-  const video =
-    document.getElementById(
-      "mediaEl"
-    );
-
-
-  if(!video){
-
-    alert(
-      "Video not loaded."
-    );
-
-    return;
-  }
-
-
-  downloadBtn.disabled =
-    true;
-
-  downloadBtn.textContent =
-    "Preparing...";
-
-
-  progressHint.textContent =
-    "Preparing video renderer...";
-
-
-  try{
-
-    await video.play().catch(
-      ()=>{}
-    );
-
-
-    const canvas =
-      document.createElement(
-        "canvas"
-      );
-
-
-    const canvasW =
-      1440;
-
-
-    const canvasH =
-      Math.round(
-        canvasW *
-        (
-          stage.offsetHeight /
-          stage.offsetWidth
-        )
-      );
-
-
-    canvas.width =
-      canvasW;
-
-    canvas.height =
-      canvasH;
-
-
-    const ctx =
-      canvas.getContext(
-        "2d"
-      );
-
-
-    /*
-      Canvas recording:
-      The actual video is drawn frame-by-frame
-      into the template canvas.
-      This is NOT screen recording.
-    */
-
-    const stream =
-      canvas.captureStream(30);
-
-
-    /*
-      Add the original video's audio
-      if the browser exposes it.
-    */
-
-    try{
-
-      const audioContext =
-        new AudioContext();
-
-      const source =
-        audioContext.createMediaElementSource(
-          video
-        );
-
-      const destination =
-        audioContext.createMediaStreamDestination();
-
-      source.connect(
-        destination
-      );
-
-      source.connect(
-        audioContext.destination
-      );
-
-      destination.stream
-        .getAudioTracks()
-        .forEach(
-          track =>
-            stream.addTrack(track)
-        );
-
-    }catch(e){
-
-      console.warn(
-        "Audio capture unavailable:",
-        e
-      );
-
-    }
-
-
-    let mimeType =
-      "";
-
-
-    if(
-      MediaRecorder.isTypeSupported(
-        "video/webm;codecs=vp9,opus"
-      )
-    ){
-
-      mimeType =
-        "video/webm;codecs=vp9,opus";
-
-    }else if(
-      MediaRecorder.isTypeSupported(
-        "video/webm;codecs=vp8,opus"
-      )
-    ){
-
-      mimeType =
-        "video/webm;codecs=vp8,opus";
-
-    }else{
-
-      mimeType =
-        "video/webm";
-
-    }
-
-
-    const recorder =
-      new MediaRecorder(
-        stream,
-        {
-          mimeType:mimeType,
-          videoBitsPerSecond:8000000
-        }
-      );
-
-
-    const chunks = [];
-
-
-    recorder.ondataavailable =
-      event => {
-
-        if(
-          event.data &&
-          event.data.size > 0
-        ){
-
-          chunks.push(
-            event.data
-          );
-
-        }
-
-      };
-
-
-    const finished =
-      new Promise(
-        resolve => {
-
-          recorder.onstop =
-            resolve;
-
-        }
-      );
-
-
-    recorder.start(
-      250
-    );
-
-
-    progressHint.textContent =
-      "Rendering video...";
-
-
-    /*
-      Render using requestAnimationFrame.
-    */
-
-    let lastTime =
-      -1;
-
-
-    function render(){
-
-      if(
-        recorder.state !==
-        "recording"
-      ){
-
-        return;
-
-      }
-
-
-      drawFrame(
-        ctx,
-        canvasW,
-        canvasH,
-        video
-      );
-
-
-      const current =
-        video.currentTime;
-
-
-      if(
-        video.ended
-      ){
-
-        recorder.stop();
-
-        return;
-
-      }
-
-
-      /*
-        Loop the preview video.
-        When it reaches the end,
-        stop after one complete cycle.
-      */
-
-      if(
-        current <
-        lastTime
-      ){
-
-        recorder.stop();
-
-        return;
-
-      }
-
-
-      lastTime =
-        current;
-
-
-      requestAnimationFrame(
-        render
-      );
-
-    }
-
-
-    video.currentTime =
-      0;
-
-
-    await new Promise(
-      resolve => {
-
-        if(
-          video.readyState >= 2
-        ){
-
-          resolve();
-
-        }else{
-
-          video.onloadeddata =
-            resolve;
-
-        }
-
-      }
-    );
-
-
-    video.loop =
-      false;
-
-    video.muted =
-      false;
-
-
-    video.currentTime =
-      0;
-
-
-    await video.play();
-
-
-    render();
-
-
-    /*
-      Safety fallback:
-      stop after the source video's duration.
-    */
-
-    const duration =
-      isFinite(video.duration)
-        ? video.duration
-        : 60;
-
-
-    const timer =
-      setTimeout(
-        () => {
-
-          if(
-            recorder.state ===
-            "recording"
-          ){
-
-            recorder.stop();
-
-          }
-
-        },
-        (duration + 1) * 1000
-      );
-
-
-    await finished;
-
-
-    clearTimeout(
-      timer
-    );
-
-
-    const blob =
-      new Blob(
-        chunks,
-        {
-          type:"video/webm"
-        }
-      );
-
-
-    if(
-      blob.size === 0
-    ){
-
-      throw new Error(
-        "The browser produced an empty video."
-      );
-
-    }
-
-
-    downloadBtn.textContent =
-      "Finishing...";
-
-
-    const url =
-      URL.createObjectURL(
-        blob
-      );
-
-
-    const link =
-      document.createElement(
-        "a"
-      );
-
-
-    link.href =
-      url;
-
-    link.download =
-      "slady-template.webm";
-
-
-    document.body.appendChild(
-      link
-    );
-
-    link.click();
-
-    link.remove();
-
-
-    setTimeout(
-      () =>
-        URL.revokeObjectURL(
-          url
-        ),
-      60000
-    );
-
-
-    progressHint.textContent =
-      "Done — your finished WebM video was downloaded.";
-
-
-    downloadBtn.textContent =
-      "Download Video";
-
-
-    /*
-      Restore preview.
-    */
-
-    video.loop =
-      true;
-
-    video.muted =
-      true;
-
-    video.currentTime =
-      0;
-
-    video.play().catch(
-      ()=>{}
-    );
-
-
-  }catch(error){
-
-    console.error(
-      "Video export error:",
-      error
-    );
-
-
-    alert(
-      "Video export failed. Try Chrome on your PC with a shorter video."
-    );
-
-
-    progressHint.textContent =
-      "Export failed. Your original video was not changed.";
-
-
-    downloadBtn.textContent =
-      "Download Video";
-
-  }
-
-
-  downloadBtn.disabled =
-    false;
-
-}
-
-
-/* BUTTON */
-
-downloadBtn.addEventListener(
-  "click",
-  () => {
-
-    if(
-      mediaMode ===
-      "video"
-    ){
-
-      downloadVideo();
-
-    }else{
-
-      downloadImage();
-
-    }
-
-  }
-);
+downloadBtn.addEventListener("click", downloadImage);
 
 </script>
 
